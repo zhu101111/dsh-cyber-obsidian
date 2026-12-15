@@ -1,0 +1,66 @@
+{
+  "name": "dsh-cyber-obsidian",
+  "version": "1.0.0",
+  "description": "DeepSeek Harness 暗黑主题，带点击波纹、可拖动的像素鲸和本地会话统计面板。",
+  "type": "module",
+  "license": "MIT",
+  "main": "lib/index.mjs",
+  "sideEffects": [
+    "lib/client.js"
+  ],
+  "exports": {
+    ".": "./lib/index.mjs",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib/index.mjs",
+    "lib/stats.mjs",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "package.json",
+    "locale/*.json"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "theme",
+    "obsidian",
+    "matrix",
+    "dashboard"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "profile": "web"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24",
+    "dsh": ">=0.3.0-0 <0.4.0-0"
+  },
+  "author": "zhu101111",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhu101111/dsh-cyber-obsidian.git"
+  },
+  "homepage": "https://github.com/zhu101111/dsh-cyber-obsidian#readme",
+  "bugs": {
+    "url": "https://github.com/zhu101111/dsh-cyber-obsidian/issues"
+  }
+}
