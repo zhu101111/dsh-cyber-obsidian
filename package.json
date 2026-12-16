@@ -1,7 +1,7 @@
 {
   "name": "dsh-cyber-obsidian",
-  "version": "1.0.0",
-  "description": "DeepSeek Harness 暗黑主题，带点击波纹、可拖动的像素鲸和本地会话统计面板。",
+  "version": "1.1.0",
+  "description": "DeepSeek Harness 暗黑光学主题：2D 物理棱镜字符波纹、悬浮外观控制台、可拖动多皮肤像素鲸与本地会话统计。",
   "type": "module",
   "license": "MIT",
   "main": "lib/index.mjs",
