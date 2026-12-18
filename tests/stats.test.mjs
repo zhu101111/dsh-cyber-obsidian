@@ -8,7 +8,7 @@ import { collectDashboardStats, decodeWorkspaceDirName } from '../lib/stats.mjs'
 test('decodeWorkspaceDirName decodes unicode escape and extracts folder name', () => {
   assert.equal(decodeWorkspaceDirName('--E-~5DE5~4F5C~7AD9--'), '工作站')
   assert.equal(decodeWorkspaceDirName('--D-AI--'), 'AI')
-  assert.equal(decodeWorkspaceDirName('--C-Users-demo-.dsh--'), '.dsh')
+  assert.equal(decodeWorkspaceDirName('--C-Users-zhuxiansheng-.dsh--'), '.dsh')
 })
 
 test('collectDashboardStats aggregates usage events, sessions, heatmap, and filters', async () => {
