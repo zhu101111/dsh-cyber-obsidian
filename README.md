@@ -7,7 +7,7 @@
 **为 DeepSeek Harness（DSH）Web 界面与 DSH NEXT 打造的暗黑光学主题与像素小鲸桌宠**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-4d6bfe.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-v1.2.0-a78bfa.svg)](package.json)
+[![Version](https://img.shields.io/badge/Version-v1.2.1-a78bfa.svg)](package.json)
 [![DSH](https://img.shields.io/badge/DSH-0.3.x%20(web)-38bdf8.svg)](package.json)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24-22c55e.svg)](package.json)
 
@@ -34,6 +34,8 @@
 
 停驻在输入框上沿，支持横穿输入框跟手追随、上下跃起滑行、5 种尾鳍泳姿、自由拖拽（自动避让展开中的左右侧栏）、抛掷惯性回落、落地回弹、眨眼与打盹；打字时自动归位。内置 **4 款原创皮肤**（水手鲸 / 独角鲸 / 飞行鲸 / 月夜鲸）。
 
+有待发消息时，小鲸会移到消息栏上方，鼠标点击可以直接穿过它。空间不足时小鲸会暂时隐藏，队列清空后恢复拖动和点击互动。
+
 ![像素鲸 v1.2.0 互动动作合集](docs/whale.gif)
 
 > 上图为调用工具、单轮超 2 元、干活连点罢工、追鼠标咬一口、甩晕与庆祝等互动动作演示。实际界面中仅有一只小鲸随会话状态与交互自动切换。
@@ -45,7 +47,7 @@
 | 互动场景 | 触发方式 | 表现与限频 |
 | :--- | :--- | :--- |
 | **调用工具专属动作** | 会话触发 `tool/call` 或代码工具调度 | 拿出工具箱与扳手、头顶旋转像素齿轮与火花；**单会话 30 分钟内仅触发 1 次** |
-| **高花费反馈** | 单次任务实际费用严格超过 **2 元**（按 DeepSeek 峰谷 / 节假日定价统计） | 本轮结束时冒泡说 **「吃的好饱」**，每轮最多 1 次 |
+| **高花费反馈** | 单次任务预估费用严格超过 **2 元**（按本轮用量和内置峰谷费率估算） | 本轮结束时冒泡说 **「吃的好饱」**，每轮最多 1 次 |
 | **干活被打扰生气** | 干活期间 8 秒内连续点击 ≥ 6 次 | 低概率丢下工具、皱眉冒 `💢` 罢工 3.8 秒，说 **「生气了不干了」**（单会话最多 1 次） |
 | **追上鼠标咬一口** | 小鲸追逐鼠标并真正追到鼠标旁 | 25% 概率悬停张嘴露出小像素牙咬两口，说 `咬住啦` / `啊呜` / `抓到你了`（90 秒冷却，不拦截鼠标操作） |
 | **反复甩飞晕头转向** | 12 秒内连续拖拽 / 甩飞 ≥ 4 次 | 低概率触发转圈眼与绕头小星星，说 **「晕了晕了别甩了」**（单会话最多 1 次） |
@@ -60,15 +62,15 @@
 ### 方式一：通过 GitHub 标签安装（推荐）
 
 ```sh
-dsh plugin --profile web add github:zhu101111/dsh-cyber-obsidian#v1.2.0
+dsh plugin --profile web add github:zhu101111/dsh-cyber-obsidian#v1.2.1
 ```
 
 ### 方式二：从 GitHub Release 离线安装包安装
 
-在 [Releases](https://github.com/zhu101111/dsh-cyber-obsidian/releases) 下载 `dsh-cyber-obsidian-1.2.0.tgz` 后执行：
+从 [GitHub Release 下载离线安装包](https://github.com/zhu101111/dsh-cyber-obsidian/releases/download/v1.2.1/dsh-cyber-obsidian-1.2.1.tgz)，然后运行以下命令。
 
 ```sh
-dsh plugin --profile web add ./dsh-cyber-obsidian-1.2.0.tgz
+dsh plugin --profile web add ./dsh-cyber-obsidian-1.2.1.tgz
 ```
 
 安装完成后**完全退出并重新打开 DSH** 即可生效。
@@ -81,6 +83,12 @@ dsh plugin --profile web add ./dsh-cyber-obsidian-1.2.0.tgz
 - 启用本主题时会自动关闭纸质主题（Paper Surface），避免两套样式冲突；卸载前建议先在设置中关闭主题，再从插件管理页移除。
 
 ## 更新日志
+
+### v1.2.1
+- 修复小鲸遮挡待发消息的问题。展开或收起队列时，编辑、删除和发送按钮都能直接点击。
+- 修复重连时重复播放工具动作、切换会话后沿用上个会话动作的问题。每个会话仍在 30 分钟内最多触发一次。
+- 小鲸咬住光标后，移开鼠标即可继续追随。
+- 提高单轮费用估算精度，刚好 2 元时不会触发「吃的好饱」。
 
 ### v1.2.0
 - 补齐 4 套主题各自独立的动态背景特效（棱镜水波 / 火星余烬 / 极光光带 / 秩序等高线），并优化高 DPI 像素预算与窗口失焦暂停绘制。

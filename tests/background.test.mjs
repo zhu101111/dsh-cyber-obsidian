@@ -264,6 +264,53 @@ test('the whale pursues across the composer and dives back to the keyboard', () 
   assert.deepEqual(run(900), { x: right.x, y: 0 })
 })
 
+test('the whale clears the live queue and restores its hit area when the dock disappears', () => {
+  const { api, document, frames, advance, now } = client({ perfMode: 'eco' })
+  const make = document.createElement
+  let stage, wrap, dock = null, top = 174
+  document.createElement = () => ({
+    ...make(), style: {}, append() {},
+    appendChild(el) {
+      if (el.className === 'dsh-co-whale-wrap') { stage = this; wrap = el }
+    },
+  })
+  const stack = { querySelector: s => s === '[data-queue-dock]' ? dock : null }
+  const card = {
+    ...make(), getClientRects: () => [{}],
+    closest: s => s.includes('_composerStack') ? stack : null,
+    getBoundingClientRect: () => ({ top: 210, left: 20, right: 440, width: 420, height: 80 }),
+  }
+  document.querySelectorAll = s => s === '[data-composer-card]' ? [card] : []
+  const sync = () => api.setPref('petSkin', 'deepseek')
+  const resize = y => {
+    top = y
+    advance(400)
+    const ready = [...frames.values()]
+    frames.clear()
+    for (const fn of ready) fn(now())
+  }
+  sync()
+  assert.equal(stage.style.top, '148px')
+  dock = { getBoundingClientRect: () => ({ top, left: 30, right: 430, width: 400, height: 210 - top }) }
+  sync()
+  assert.equal(stage.hasAttribute('data-co-queue'), true)
+  assert.equal(stage.style.top, '106px')
+  wrap.onpointerdown({ button: 0, isPrimary: true, preventDefault() { assert.fail('blocked the queue') } })
+  resize(120)
+  assert.equal(stage.style.top, '52px')
+  resize(60)
+  assert.equal(stage.style.visibility, 'hidden')
+  resize(210)
+  assert.equal(stage.style.visibility, 'visible')
+  assert.equal(stage.hasAttribute('data-co-queue'), false)
+  resize(174)
+  assert.equal(stage.hasAttribute('data-co-queue'), true)
+  dock = null
+  sync()
+  assert.equal(stage.hasAttribute('data-co-queue'), false)
+  assert.equal(stage.style.top, '148px')
+})
+
 test('whale plays dedicated tool-call animation and says 吃的好饱 only when turn cost > 2 RMB', () => {
   const { api, document, frames, advance, now, taskWatcher } = client({ perfMode: 'eco' })
   assert.equal(typeof taskWatcher, 'function')
@@ -322,6 +369,12 @@ test('whale plays dedicated tool-call animation and says 吃的好饱 only when 
   run(4500)
   assert.notEqual(wrap.dataset.action, 'tool-call')
 
+  // Restoring the same projection after reconnecting must not replay the burst.
+  emitProjection('s1', null)
+  emitProjection('s1', { seq: 2, phase: 'running', turnCost: 0.5, activeTools: 1, toolBurstSeq: 2, lastToolBurstAt: 1000 })
+  run(160)
+  assert.notEqual(wrap.dataset.action, 'tool-call')
+
   // Subsequent tool call within 30 min (toolBurstSeq unchanged) does NOT re-trigger tool-call action
   emitProjection('s1', { seq: 3, phase: 'running', turnCost: 2.0, activeTools: 1, toolBurstSeq: 2, lastToolBurstAt: 1000 })
   run(160)
@@ -339,6 +392,19 @@ test('whale plays dedicated tool-call animation and says 吃的好饱 only when 
   run(120)
   assert.equal(bubble.textContent, '吃的好饱')
   assert.equal(bubble.classList.contains('is-visible'), true)
+  run(3000)
+  emitProjection('s1', { seq: 6, phase: 'completed', turnCost: 2.15, activeTools: 0, toolBurstSeq: 2, lastToolBurstAt: 1000 })
+  run(120)
+  assert.equal(bubble.classList.contains('is-visible'), false)
+
+  // Another session can animate, but its animation must stay in that session.
+  emitProjection('s2', { seq: 1, phase: 'running', toolBurstSeq: 0 })
+  emitProjection('s2', { seq: 2, phase: 'running', toolBurstSeq: 2 })
+  run(120)
+  assert.equal(wrap.dataset.action, 'tool-call')
+  emitProjection('s1', { seq: 7, phase: 'running', toolBurstSeq: 2 })
+  run(120)
+  assert.notEqual(wrap.dataset.action, 'tool-call')
 })
 
 test('repeated taps while working can trigger 生气了不干了 at most once per conversation', () => {
@@ -659,6 +725,10 @@ test('whale can playfully bite the cursor after chasing and catching up to it', 
     }
     assert.equal(bit, true)
     assert.ok(['咬住啦', '啊呜', '抓到你了'].includes(bubble.textContent))
+    // Moving away breaks the bite without waiting for the animation to finish.
+    events.get('pointermove')({ clientX: 400, clientY: 152, target: {} })
+    run(120)
+    assert.equal(wrap.dataset.action, 'watch')
   } finally {
     Math.random = origRandom
   }

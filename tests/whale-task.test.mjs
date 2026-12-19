@@ -35,6 +35,13 @@ test('turn cost accumulates assistant/message usage and resets on next turn', ()
   assert.equal(s.turnCost, 2)
   assert.equal(s.turnCost > WHALE_FULL_COST_CNY, false)
 
+  // Even the smallest billed cache hit can take a turn past the strict boundary.
+  const withCache = whaleTask.apply(s, {
+    seq: 3, type: 'assistant/message', time: valleyMs,
+    data: { usage: { cacheReadTokens: 1 }, message: { source: { model: 'deepseek-flash' } } },
+  })
+  assert.equal(withCache.turnCost, 2.00000002)
+
   // Add 10k output tokens at valley (4/M -> 0.04 CNY) -> 2.04 CNY (> 2)
   s = whaleTask.apply(s, {
     seq: 3,
